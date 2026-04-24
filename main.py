@@ -5,7 +5,12 @@ from dotenv import load_dotenv
 from google.genai import Client, types
 
 
-def main(prompt):
+parser = argparse.ArgumentParser(description="Chatbot")
+parser.add_argument("user_prompt", type=str, help="User prompt")
+parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output")
+
+
+def main(prompt, verbose):
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -21,13 +26,14 @@ def main(prompt):
     if resp.usage_metadata is None:
         raise RuntimeError("content generation failure")
 
-    print(f"Prompt tokens: {resp.usage_metadata.prompt_token_count}")
-    print(f"Response tokens: {resp.usage_metadata.candidates_token_count}")
+    if verbose:
+        print(f"User prompt: {prompt}")
+        print(f"Prompt tokens: {resp.usage_metadata.prompt_token_count}")
+        print(f"Response tokens: {resp.usage_metadata.candidates_token_count}")
+
     print("Response:", resp.text)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Chatbot")
-    parser.add_argument("user_prompt", type=str, help="User prompt")
     args = parser.parse_args()
-    main(prompt=args.user_prompt)
+    main(prompt=args.user_prompt, verbose=args.verbose)

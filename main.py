@@ -1,13 +1,11 @@
+import argparse
 import os
 
 from dotenv import load_dotenv
 from google import genai
 
 
-PROMPT = "Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
-
-
-def main(prompt=PROMPT):
+def main(prompt):
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -27,4 +25,7 @@ def main(prompt=PROMPT):
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Chatbot")
+    parser.add_argument("user_prompt", type=str, help="User prompt")
+    args = parser.parse_args()
+    main(prompt=args.user_prompt)

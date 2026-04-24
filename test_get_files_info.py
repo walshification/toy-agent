@@ -7,6 +7,7 @@ class TestCalculator(unittest.TestCase):
         result = get_files_info("calculator", ".")
         expected = (
             """Result for current directory:
+  - lorem.txt: file_size=20074 bytes, is_dir=False
   - tests.py: file_size=1331 bytes, is_dir=False
   - main.py: file_size=719 bytes, is_dir=False
   - pkg: file_size=160 bytes, is_dir=True"""

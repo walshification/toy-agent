@@ -2,7 +2,7 @@ import argparse
 import os
 
 from dotenv import load_dotenv
-from google import genai
+from google.genai import Client, types
 
 
 def main(prompt):
@@ -11,10 +11,12 @@ def main(prompt):
     if not api_key:
         raise RuntimeError("gemini api key is required!")
 
-    client = genai.Client(api_key=api_key)
+    client = Client(api_key=api_key)
+    messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
+
     resp = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=prompt,
+        contents=messages,
     )
     if resp.usage_metadata is None:
         raise RuntimeError("content generation failure")

@@ -17,12 +17,16 @@ class GeminiClient:
         self._api_key = api_key
         self._client = Client(api_key=api_key)
 
-    def generate_from_prompt(self, prompt: str) -> GeneratedResponse:
+    def generate_from_prompt(self, prompt: str, config: str) -> GeneratedResponse:
         messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
 
         resp = self._client.models.generate_content(
             model="gemini-2.5-flash",
             contents=messages,
+            config=types.GenerateContentConfig(
+                system_instruction=config,
+                temperature=0,
+            ),
         )
         if resp.usage_metadata is None or resp.text is None:
             raise RuntimeError("content generation failure")

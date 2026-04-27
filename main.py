@@ -4,6 +4,7 @@ import os
 from dotenv import load_dotenv
 
 from agent.clients import GeminiClient, GeneratedResponse
+from agent.prompts import system_prompt
 
 
 parser = argparse.ArgumentParser(description="Chatbot")
@@ -27,7 +28,8 @@ def main(prompt: str, verbose: bool):
         raise RuntimeError("gemini api key is required!")
 
     client = GeminiClient(api_key=api_key)
-    resp = client.generate_from_prompt(prompt)
+    # resp = client.generate_from_prompt(prompt)
+    resp = client.generate_from_prompt(prompt=prompt, config=system_prompt)
 
     log_response(resp, verbose)
 

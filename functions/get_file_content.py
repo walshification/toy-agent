@@ -1,19 +1,15 @@
 import os
 
 from config import FILE_READ_LIMIT
+from file_system import is_permitted
 
 
-def get_file_content(working_directory, file_path):
+def get_file_content(working_dir, file_path):
     try:
-        abs_working_dir = os.path.abspath(working_directory)
-        target = os.path.normpath(os.path.join(abs_working_dir, file_path))
+        is_permitted(working_dir, file_path)
 
-        if not os.path.commonpath([abs_working_dir, target]) == abs_working_dir:
-            raise Exception(
-                f'Cannot list "{file_path}" as it is outside the permitted working directory'
-            )
-
-        if not os.path.isfile(target):
+        target = os.path.normpath(os.path.join(os.path.abspath(working_dir), file_path))
+        if not target:
             raise Exception(f'"{file_path}" is not a directory')
 
         content = ""

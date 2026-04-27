@@ -18,7 +18,12 @@ def log_response(resp: GeneratedResponse, verbose: bool) -> None:
         print(f"Prompt tokens: {resp.prompt_token_count}")
         print(f"Response tokens: {resp.candidates_token_count}")
 
-    print("Response:", resp.text)
+    if not resp.function_calls:
+        print("Response:", resp.text)
+        return
+
+    for function_call in resp.function_calls:
+        print(f"Calling function: {function_call.name}({function_call.args})")
 
 
 def main(prompt: str, verbose: bool):

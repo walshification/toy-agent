@@ -1,7 +1,14 @@
-
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Optional
 
 from google.genai import Client, types
+
+from agent.functions.get_files_info import schema_get_files_info
+
+
+available_functions = types.Tool(
+    function_declarations=[schema_get_files_info],
+)
 
 
 @dataclass
@@ -9,13 +16,15 @@ class GeneratedResponse:
     prompt: str
     prompt_token_count: int
     candidates_token_count: int
-    text: str
+    text: Optional[str] = None
+    function_calls: list[types.FunctionCall] = field(default_factory=list)
 
 
 class GeminiClient:
     def __init__(self, api_key: str):
         self._api_key = api_key
         self._client = Client(api_key=api_key)
+        self.available_functions = available_functions
 
     def generate_from_prompt(self, prompt: str, config: str) -> GeneratedResponse:
         messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
@@ -24,16 +33,20 @@ class GeminiClient:
             model="gemini-2.5-flash",
             contents=messages,
             config=types.GenerateContentConfig(
-                system_instruction=config,
-                temperature=0,
+                tools=[self.available_functions], system_instruction=config
             ),
         )
-        if resp.usage_metadata is None or resp.text is None:
+        if resp.usage_metadata is None:
             raise RuntimeError("content generation failure")
 
-        return GeneratedResponse(
+        gen_resp = GeneratedResponse(
             prompt,
             resp.usage_metadata.prompt_token_count or 0,
             resp.usage_metadata.candidates_token_count or 0,
-            resp.text,
         )
+        if resp.function_calls is not None:
+            gen_resp.function_calls = resp.function_calls
+        else:
+            gen_resp.text = resp.text
+
+        return gen_resp

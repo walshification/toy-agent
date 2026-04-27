@@ -1,7 +1,7 @@
 import unittest
 
-from config import FILE_READ_LIMIT
-from functions.get_file_content import get_file_content
+from agent.config import FILE_READ_LIMIT
+from agent.functions import get_file_content
 
 
 class TestCalculator(unittest.TestCase):

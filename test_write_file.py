@@ -1,6 +1,6 @@
 import unittest
 
-from functions.write_file import write_file
+from agent.functions import write_file
 
 
 class TestCalculator(unittest.TestCase):

@@ -1,6 +1,6 @@
 import os
 
-from file_system import is_permitted
+from agent.file_system import is_permitted
 
 
 def write_file(working_dir, file_path, content):

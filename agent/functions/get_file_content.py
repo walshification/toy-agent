@@ -1,7 +1,7 @@
 import os
 
-from config import FILE_READ_LIMIT
-from file_system import is_permitted
+from agent.config import FILE_READ_LIMIT
+from agent.file_system import is_permitted
 
 
 def get_file_content(working_dir, file_path):

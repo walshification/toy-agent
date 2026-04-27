@@ -1,8 +1,6 @@
 import os
 import subprocess
 
-from file_system import is_permitted
-
 
 def run_python_file(working_dir: str, file_path: str, args=None):
     try:

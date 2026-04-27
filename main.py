@@ -3,7 +3,7 @@ import os
 
 from dotenv import load_dotenv
 
-from clients import GeminiClient, GeneratedResponse
+from agent.clients import GeminiClient, GeneratedResponse
 
 
 parser = argparse.ArgumentParser(description="Chatbot")

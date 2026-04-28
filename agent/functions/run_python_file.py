@@ -1,7 +1,32 @@
 import os
 import subprocess
 
+from google.genai import types
+
 from agent.file_system import NotPermittedExecution, is_permitted
+
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Execute Python files with optional arguments",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        required=["file_path"],
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to execute, relative to the working directory",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                items=types.Schema(
+                    type=types.Type.STRING,
+                    description="Arguments to be passed to the python execution"
+                ),
+            ),
+        },
+    ),
+)
 
 
 def run_python_file(working_dir: str, file_path: str, args=None):

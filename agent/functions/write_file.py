@@ -1,6 +1,28 @@
 import os
 
+from google.genai import types
+
 from agent.file_system import NotPermittedDirectory, is_permitted
+
+
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="Writes content to a file in a specified directory relative to the working directory",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        required=["file_path", "content"],
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to read content from, relative to the working directory",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="String content to be written to the target file",
+            ),
+        },
+    ),
+)
 
 
 def write_file(working_dir, file_path, content):

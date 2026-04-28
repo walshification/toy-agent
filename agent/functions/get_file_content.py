@@ -1,7 +1,25 @@
 import os
 
+from google.genai import types
+
 from agent.config import FILE_READ_LIMIT
 from agent.file_system import NotPermittedDirectory, is_permitted
+
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Returns content of a file up to configured limit in a specified directory relative to the working directory",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        required=["file_path"],
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to read content from, relative to the working directory",
+            ),
+        },
+    ),
+)
 
 
 def get_file_content(working_dir, file_path):

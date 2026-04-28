@@ -3,11 +3,19 @@ from typing import Optional
 
 from google.genai import Client, types
 
+from agent.functions.get_file_content import schema_get_file_content
 from agent.functions.get_files_info import schema_get_files_info
+from agent.functions.run_python_file import schema_run_python_file
+from agent.functions.write_file import schema_write_file
 
 
 available_functions = types.Tool(
-    function_declarations=[schema_get_files_info],
+    function_declarations=[
+        schema_get_file_content,
+        schema_get_files_info,
+        schema_run_python_file,
+        schema_write_file,
+    ],
 )
 
 

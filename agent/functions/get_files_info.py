@@ -2,7 +2,7 @@ import os
 
 from google.genai import types
 
-from agent.file_system import is_permitted
+from agent.file_system import NotPermittedDirectory, is_permitted
 
 
 schema_get_files_info = types.FunctionDeclaration(
@@ -24,7 +24,8 @@ def get_files_info(working_dir, directory="."):
     dir_name = "current" if directory == "." else f"'{directory}'"
     entries = [f"Result for {dir_name} directory:"]
     try:
-        is_permitted(working_dir, directory)
+        if not is_permitted(working_dir, directory):
+            raise NotPermittedDirectory(target=directory)
 
         target = os.path.normpath(os.path.join(os.path.abspath(working_dir), directory))
         if not os.path.isdir(target):

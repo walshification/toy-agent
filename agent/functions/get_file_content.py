@@ -1,12 +1,13 @@
 import os
 
 from agent.config import FILE_READ_LIMIT
-from agent.file_system import is_permitted
+from agent.file_system import NotPermittedDirectory, is_permitted
 
 
 def get_file_content(working_dir, file_path):
     try:
-        is_permitted(working_dir, file_path)
+        if not is_permitted(working_dir, file_path):
+            raise NotPermittedDirectory(target=file_path)
 
         target = os.path.normpath(os.path.join(os.path.abspath(working_dir), file_path))
         if not target:

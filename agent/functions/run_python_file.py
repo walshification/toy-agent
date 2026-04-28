@@ -1,15 +1,13 @@
 import os
 import subprocess
 
+from agent.file_system import NotPermittedExecution, is_permitted
+
 
 def run_python_file(working_dir: str, file_path: str, args=None):
     try:
-        abs_working_dir = os.path.abspath(working_dir)
-        target = os.path.normpath(os.path.join(abs_working_dir, file_path))
-        if not os.path.commonpath([abs_working_dir, target]) == abs_working_dir:
-            raise Exception(
-                f'Cannot execute "{file_path}" as it is outside the permitted working directory'
-            )
+        if not is_permitted(working_dir, file_path):
+            raise NotPermittedExecution(file_path=file_path)
 
         target = os.path.normpath(os.path.join(os.path.abspath(working_dir), file_path))
         if not os.path.isfile(target):

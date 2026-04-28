@@ -2,28 +2,15 @@ import argparse
 import os
 
 from dotenv import load_dotenv
+from google.genai import types
 
-from agent.clients import GeminiClient, GeneratedResponse
+from agent.clients import GeminiClient
 from agent.prompts import system_prompt
 
 
 parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument("user_prompt", type=str, help="User prompt")
 parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output")
-
-
-def log_response(resp: GeneratedResponse, verbose: bool) -> None:
-    if verbose:
-        print(f"User prompt: {resp.prompt}")
-        print(f"Prompt tokens: {resp.prompt_token_count}")
-        print(f"Response tokens: {resp.candidates_token_count}")
-
-    if not resp.function_calls:
-        print("Response:", resp.text)
-        return
-
-    for function_call in resp.function_calls:
-        print(f"Calling function: {function_call.name}({function_call.args})")
 
 
 def main(prompt: str, verbose: bool):
@@ -33,10 +20,32 @@ def main(prompt: str, verbose: bool):
         raise RuntimeError("gemini api key is required!")
 
     client = GeminiClient(api_key=api_key)
-    # resp = client.generate_from_prompt(prompt)
     resp = client.generate_from_prompt(prompt=prompt, config=system_prompt)
 
-    log_response(resp, verbose)
+    if verbose:
+        print(f"User prompt: {resp.prompt}")
+        print(f"Prompt tokens: {resp.prompt_token_count}")
+        print(f"Response tokens: {resp.candidates_token_count}")
+
+    if not resp.function_calls:
+        print("Response:", resp.text)
+        return
+
+    function_results = []
+    for function_call in resp.function_calls:
+        function_call_result = client.call_function(
+            function_call=function_call, verbose=verbose
+        )
+        if (
+            not function_call_result.parts
+            or not function_call_result.parts[0].function_response
+            or not function_call_result.parts[0].function_response.response
+        ):
+            raise RuntimeError("Empty response from calling function")
+
+        function_results.append(function_call_result.parts[0])
+        if verbose:
+            print(f"-> {function_call_result.parts[0].function_response.response})")
 
 
 if __name__ == "__main__":

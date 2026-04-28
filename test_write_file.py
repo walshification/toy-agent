@@ -5,7 +5,7 @@ from agent.functions import write_file
 
 class TestCalculator(unittest.TestCase):
     def test_content(self):
-        print(write_file("calculator", "testlorem.txt", "wait, this isn't lorem ipsum"))
+        print(write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum"))
         print(
             write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
         )

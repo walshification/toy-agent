@@ -6,7 +6,7 @@ from agent.functions import get_file_content
 
 class TestCalculator(unittest.TestCase):
     def test_truncates(self):
-        result = get_file_content("calculator", "lorem.txt")
+        result = get_file_content("calculator", "testlorem.txt")
         self.assertAlmostEqual(len(result), FILE_READ_LIMIT, delta=51)
 
     def test_content(self):

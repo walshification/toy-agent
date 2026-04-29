@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 
 from dotenv import load_dotenv
 from google.genai import types
@@ -19,33 +20,27 @@ def main(prompt: str, verbose: bool):
     if not api_key:
         raise RuntimeError("gemini api key is required!")
 
-    client = GeminiClient(api_key=api_key)
-    resp = client.generate_from_prompt(prompt=prompt, config=system_prompt)
+    for _ in range(20):
+        client = GeminiClient(api_key=api_key, verbose=verbose)
+        resp = client.generate_from_prompt(prompt=prompt, config=system_prompt)
 
-    if verbose:
-        print(f"User prompt: {resp.prompt}")
-        print(f"Prompt tokens: {resp.prompt_token_count}")
-        print(f"Response tokens: {resp.candidates_token_count}")
-
-    if not resp.function_calls:
-        print("Response:", resp.text)
-        return
-
-    function_results = []
-    for function_call in resp.function_calls:
-        function_call_result = client.call_function(
-            function_call=function_call, verbose=verbose
-        )
-        if (
-            not function_call_result.parts
-            or not function_call_result.parts[0].function_response
-            or not function_call_result.parts[0].function_response.response
-        ):
-            raise RuntimeError("Empty response from calling function")
-
-        function_results.append(function_call_result.parts[0])
         if verbose:
-            print(f"-> {function_call_result.parts[0].function_response.response})")
+            print(f"User prompt: {resp.prompt}")
+            print(f"Prompt tokens: {resp.prompt_token_count}")
+            print(f"Response tokens: {resp.candidates_token_count}")
+
+        if not resp.function_responses:
+            break
+
+        if verbose:
+            for response in resp.function_responses:
+                print(f"-> {response})")
+
+    if resp.function_responses:
+        print("Exhausted iterations before an answer was found.")
+        sys.exit(1)
+
+    print("Response:", resp.text)
 
 
 if __name__ == "__main__":

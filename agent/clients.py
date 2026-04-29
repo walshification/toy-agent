@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Any, Optional
 
 from google.genai import Client, types
 
@@ -29,7 +29,7 @@ class GeneratedResponse:
     prompt_token_count: int
     candidates_token_count: int
     text: Optional[str] = None
-    function_calls: list[types.FunctionCall] = field(default_factory=list)
+    function_responses: list[dict[str, Any]] = field(default_factory=list)
 
 
 class GeminiClient:
@@ -40,10 +40,11 @@ class GeminiClient:
         "write_file": write_file
     }
 
-    def __init__(self, api_key: str):
+    def __init__(self, api_key: str, verbose: bool = False):
         self._api_key = api_key
         self._client = Client(api_key=api_key)
         self.available_functions = available_functions
+        self.verbose = verbose
 
     def generate_from_prompt(self, prompt: str, config: str) -> GeneratedResponse:
         messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
@@ -58,19 +59,39 @@ class GeminiClient:
         if resp.usage_metadata is None:
             raise RuntimeError("content generation failure")
 
-        gen_resp = GeneratedResponse(
-            prompt,
-            resp.usage_metadata.prompt_token_count or 0,
-            resp.usage_metadata.candidates_token_count or 0,
+        messages.extend(
+            candidate.content
+            for candidate in (resp.candidates or [])
+            if candidate.content
         )
-        if resp.function_calls is not None:
-            gen_resp.function_calls = resp.function_calls
-        else:
-            gen_resp.text = resp.text
 
-        return gen_resp
+        function_results: list[types.Part] = []
+        for function_call in (resp.function_calls or []):
+            function_call_result = self.call_function(function_call=function_call)
+            if (
+                not function_call_result.parts
+                or not function_call_result.parts[0].function_response
+                or not function_call_result.parts[0].function_response.response
+            ):
+                raise RuntimeError("Empty response from calling function")
 
-    def call_function(self, function_call: types.FunctionCall, verbose=False):
+            function_results.append(function_call_result.parts[0])
+
+        messages.append(types.Content(role="user", parts=function_results))
+
+        return GeneratedResponse(
+            prompt=prompt,
+            prompt_token_count=resp.usage_metadata.prompt_token_count or 0,
+            candidates_token_count=resp.usage_metadata.candidates_token_count or 0,
+            text=resp.text if resp.function_calls is None else None,
+            function_responses=[
+                func_part.function_response.response
+                for func_part in function_results
+                if func_part.function_response and func_part.function_response.response
+            ],
+        )
+
+    def call_function(self, function_call: types.FunctionCall):
         func_name = function_call.name or ""
         func = self.function_map.get(func_name)
         if not func:
@@ -87,7 +108,7 @@ class GeminiClient:
         args = dict(function_call.args) if function_call.args else {}
         args["working_dir"] = "./calculator"
 
-        if verbose:
+        if self.verbose:
             print(f"Calling function: {func_name}({args})")
         else:
             print(f" - Calling function: {func_name}")
